@@ -26,6 +26,30 @@ def replace_once(source, old, new):
     return source.replace(old, new, 1)
 
 
+def adapt_tool_output(source):
+    source = "import { containsWechatToolMarkup, wechatToolMarkupNotice } from './fatfish-wechat-output-guard.mjs'\n" + source
+    source = replace_once(source, "    const reason = event?.data?.reason\n",
+                          """    const toolMarkup = containsWechatToolMarkup(text)
+    if (toolMarkup) text = ''
+
+    const reason = event?.data?.reason
+""")
+    source = replace_once(source, "    if (pending.fatfishStop) {\n",
+                          """    if (toolMarkup) {
+      parts.push(wechatToolMarkupNotice)
+    } else if (pending.fatfishStop) {
+""")
+    source = replace_once(source, "    await this.deliver(pending.conversationKey, parts.join('\\n\\n'), { pending,",
+                          "    const sent = await this.deliver(pending.conversationKey, parts.join('\\n\\n'), { pending,")
+    source = replace_once(source,
+                          '    this.logger.info?.(`turn delivered to ${pending.conversationKey} (${kind}, ${text.length} chars)`)',
+                          """    this.logger.info?.(JSON.stringify({
+      event: 'wechat-turn-finished', reason: toolMarkup ? 'tool_markup' : kind, sent,
+    }))""")
+    return replace_once(source, "    if (protectedWechatContent(text)) text =",
+                        "    if (containsWechatToolMarkup(text)) return 0\n    if (protectedWechatContent(text)) text =")
+
+
 def adapt_bridge(source):
     source = replace_once(source, "import { renderChoices, welcomeText } from './onboarding.js'",
                           "import { renderChoices } from './onboarding.js'\n"
@@ -409,7 +433,7 @@ def main():
     if hashlib.sha256(UPSTREAM.read_bytes()).hexdigest() != EXPECTED:
         raise ValueError('Unexpected upstream archive SHA256')
     output = io.BytesIO()
-    transforms = {BRIDGE: adapt_bridge, STORE: adapt_store, COMMANDS: adapt_commands,
+    transforms = {BRIDGE: lambda source: adapt_tool_output(adapt_bridge(source)), STORE: adapt_store, COMMANDS: adapt_commands,
                   ENTRY: adapt_entry, API: adapt_api, HARNESS: adapt_harness}
     with (tarfile.open(UPSTREAM, 'r:gz') as source,
           gzip.GzipFile(fileobj=output, mode='wb', mtime=0) as compressed,
@@ -428,6 +452,7 @@ def main():
                                  ('persona/codex-routing.mjs', 'package/lib/persona/codex-routing.mjs'),
                                  ('wechat-service-status.mjs', 'package/lib/fatfish-wechat-service-status.mjs'),
                                  ('wechat-turn-budget.mjs', 'package/lib/fatfish-wechat-turn-budget.mjs'),
+                                 ('wechat-output-guard.mjs', 'package/lib/fatfish-wechat-output-guard.mjs'),
                                  ('wechat-capabilities.mjs', 'package/lib/fatfish-wechat-capabilities.mjs'),
                                  ('wechat-owner-agent.mjs', 'package/lib/fatfish-wechat-owner-agent.mjs'),
                                  ('feishu-docs.mjs', 'package/lib/fatfish-feishu-docs.mjs'),

@@ -377,3 +377,8 @@ MiniMax 已在授权与10元限额内，使用真实原版184.917秒主参考与
 ### 2026-12-10 VPS Obsidian 云端笔记
 
 Fast Note Sync 的远端库 Note 已接入 DSH Web 的 obsidian-cloud MCP。适配调用同机 REST，仅提供查询列表和读取 Markdown，限制单次返回正文并禁止携带令牌重定向。令牌保留在服务账号私有文件中。真实服务账号通过 stdio 验证读到 20 条路径及一篇非空笔记，生产 DSH 已启动 MCP 子进程。未调用付费模型，未写入笔记。本机 Obsidian 同步不受影响。
+
+
+### 2026-12-10 微信工具标记与回执
+
+VPS 微信出站拦截 DSML 和 XML 式工具调用正文。终态发现标记时报告没有可发布的工具结果并结束本轮，保留 DSH 的原生工具执行流程。结构化日志记录结束原因和确认发送段数。VPS 固定包 1cdcbb8a6eb7 已通过语法、哈希、服务启动和微信长轮询读回，真实微信入站复测待用户下一条消息。回滚目录为 /var/lib/fatfishlife/web-before-wechat-output.QD8hea9l。
