@@ -26,6 +26,45 @@ def replace_once(source, old, new):
     return source.replace(old, new, 1)
 
 
+def adapt_daily(source):
+    source = "import { daily, recordDay, topic } from './fatfish-wechat-daily.mjs'\n" + source
+    source = replace_once(source, '    this.config = options.config', """    this.config = { ...options.config, progress: 'off', showToolProgress: false }""")
+    source = replace_once(source, '    this.#runningTurn = new Map()', """    this.#runningTurn = new Map()
+    this.dailyEnabled = Boolean(this.store?.paths?.root && existsSyncForDaily(path.join(this.store.paths.root,'daily.enabled')))
+    if (this.dailyEnabled) this.#startIdleSweep()""")
+    source = "import { existsSync as existsSyncForDaily } from 'node:fs'\n" + source
+    source = replace_once(source, 'if (this.#idleSweep || !this.config.idleDisposeMinutes) return',
+                          'if (this.#idleSweep || (!this.config.idleDisposeMinutes && !this.dailyEnabled)) return')
+    source = replace_once(source, 'Math.min(this.config.idleDisposeMinutes * 60_000, 60_000)',
+                          'Math.min((this.config.idleDisposeMinutes || 1) * 60_000, 60_000)')
+    source = replace_once(source, '      this.disposeIdleAgents().catch', """      if (this.dailyEnabled) {
+        const id = this.store.primaryBotId
+        const owner = this.store.credentialsFor(id)?.ownerUserId
+        if (id && owner) {
+          const key = withBot('p2p:' + owner, id)
+          if (this.#isOwnerAgent(key)) daily(this.store.paths.root, key, async message => {
+            if (!this.#isOwnerAgent(key)) return 0
+            const sent = await this.deliver(key, message)
+            await this.store.saveState()
+            return sent
+          }).then(status => { if (status) this.logger.info?.('wechat daily ' + status) })
+            .catch(() => this.logger.warn?.('wechat daily failed'))
+        }
+      }
+      if (this.config.idleDisposeMinutes) this.disposeIdleAgents().catch""")
+    source = replace_once(source, "    if (event?.type === 'tool/call' && this.config.progress", """    if (this.dailyEnabled && event?.type === 'tool/call')
+      (pending.dailyTopics ??= new Set()).add(topic(event.data?.name ?? ''))
+    if (event?.type === 'tool/call' && this.config.progress""")
+    return replace_once(source, "    this.logger.info?.(JSON.stringify({\n      event: 'wechat-turn-finished'", """    if (this.dailyEnabled && this.#isOwnerAgent(pending.conversationKey)) {
+      try { recordDay(this.store.paths.root, pending.conversationKey, pending,
+        kind === 'completed' && !toolMarkup && !pending.fatfishStop && sent > 0) }
+      catch { this.logger.warn?.('wechat daily activity write failed') }
+    }
+    this.logger.info?.(JSON.stringify({
+      event: 'wechat-turn-finished'""")
+
+
+
 def adapt_tool_output(source):
     source = "import { containsWechatToolMarkup, wechatToolMarkupNotice } from './fatfish-wechat-output-guard.mjs'\n" + source
     source = replace_once(source, "    const reason = event?.data?.reason\n",
@@ -433,7 +472,7 @@ def main():
     if hashlib.sha256(UPSTREAM.read_bytes()).hexdigest() != EXPECTED:
         raise ValueError('Unexpected upstream archive SHA256')
     output = io.BytesIO()
-    transforms = {BRIDGE: lambda source: adapt_tool_output(adapt_bridge(source)), STORE: adapt_store, COMMANDS: adapt_commands,
+    transforms = {BRIDGE: lambda source: adapt_daily(adapt_tool_output(adapt_bridge(source))), STORE: adapt_store, COMMANDS: adapt_commands,
                   ENTRY: adapt_entry, API: adapt_api, HARNESS: adapt_harness}
     with (tarfile.open(UPSTREAM, 'r:gz') as source,
           gzip.GzipFile(fileobj=output, mode='wb', mtime=0) as compressed,
@@ -448,6 +487,7 @@ def main():
         if transforms:
             raise ValueError(f'Missing upstream WeChat files: {list(transforms)}')
         for filename, target in [('wechat-shared-context.mjs', CONTEXT),
+                                 ('wechat-daily.mjs', 'package/lib/fatfish-wechat-daily.mjs'),
                                  ('persona/model.mjs', 'package/lib/persona/model.mjs'),
                                  ('persona/codex-routing.mjs', 'package/lib/persona/codex-routing.mjs'),
                                  ('wechat-service-status.mjs', 'package/lib/fatfish-wechat-service-status.mjs'),
