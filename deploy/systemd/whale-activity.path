@@ -1,0 +1,4 @@
+[Path]
+PathChanged=/var/lib/fatfishlife/memory.sqlite3
+[Install]
+WantedBy=multi-user.target

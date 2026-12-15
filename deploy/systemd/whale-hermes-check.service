@@ -1,0 +1,19 @@
+[Unit]
+Description=Check upstream Hermes memory against disposable pinned data
+[Service]
+Type=oneshot
+DynamicUser=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectProc=invisible
+NoNewPrivileges=yes
+InaccessiblePaths=/var/lib/fatfishlife /var/lib/hermes-source /root /home -/opt/1panel -/opt/nextcloud -/opt/afrigo
+BindReadOnlyPaths=/var/lib/hermes-source/source:/run/whale-hermes-source
+RestrictAddressFamilies=AF_UNIX
+MemoryMax=256M
+TasksMax=12
+TimeoutStartSec=60
+ExecStart=/usr/bin/python3 -B /opt/fatfishlife/check_hermes_store.py

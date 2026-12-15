@@ -1,0 +1,10 @@
+[Unit]
+Description=Private task status page
+[Service]
+Type=oneshot
+User=fatfishlife
+ProtectSystem=strict
+ReadWritePaths=/var/lib/fatfishlife/workspace
+PrivateNetwork=yes
+NoNewPrivileges=yes
+ExecStart=/usr/bin/python3 /opt/fatfishlife/project/dsh/service/whale_activity.py --db /var/lib/fatfishlife/memory.sqlite3 --output /var/lib/fatfishlife/workspace/whale-activity.html
