@@ -1,0 +1,27 @@
+- id: llm-pi-ai
+  config:
+    providers:
+      chatecnu:
+        displayName: ChatECNU
+        apiKeyEnv: CHATECNU_API_KEY
+        api: openai-completions
+        baseURL: https://chat.ecnu.edu.cn/open/api/v1
+        compat:
+          supportsDeveloperRole: false
+          maxTokensField: max_tokens
+          thinkingFormat: deepseek
+        models:
+          - id: ecnu-max
+            name: ecnu-max
+            contextWindow: 512000
+            maxTokens: 64000
+            input: [text, image]
+            reasoningEfforts: {"off": null, low: low, high: high, max: max}
+- id: agent-default-model
+  config:
+    provider: chatecnu
+    model: ecnu-max
+    reasoningEffort: max
+- insert:
+    - id: whale-quota-route
+      name: ./whale-quota-route.mjs
