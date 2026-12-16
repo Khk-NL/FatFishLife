@@ -1,5 +1,7 @@
 # 功能审查与复用清单（更新至 2026-11-06）
 
+**12/17**。Windows Nextcloud 原生 nextcloudcmd 经固定主机 SSH 隧道手动同步 D:/WhaleDrive 与远端 /WhaleDrive，单次创建并撤销应用口令。双向读写通过，公网 cloud 解析缺失，图形客户端未绑定。注册需管理员批准，邮箱可选且无邮件验证，密码最少 12 字。微信 12/16 晚报 ret=-2 prepare failed，VPS Web 加载 whale-followup.mjs，通过原生动态上下文在近期主人会话提示未确认的小记，不自动重发。QQ 个人号暂停，旧桥 0.9.6 与 VPS 0.3 不匹配。新版 0.12.1 仅核对上游元数据和协议，未登录。
+
 **12/15 VPS 模型优先级**。复用学校 DSH 指南与 llm-pi-ai。追加 dsh/chatecnu.patch.yml，放入同目录 whale-quota-route.mjs，服务环境提供 CHATECNU_API_KEY。微信 model 保留 deepseek-official/deepseek-flash 作为原有显式 GPT 选择入口。流式路由优先 ecnu-max，再用有有效赠送积分的 WorkBuddy，然后官方 API。只对输出前明确额度不足或限流切换，冷却 15 分钟或 1 分钟。GPT 不进自动链。学校 max 隔离实调成功，生产三档元数据通过，模拟六项。未耗尽真实余额测试。
 
 **2026-12-15 VPS 微信**。已上线原生 Hermes v1.0.4 双记忆、主人任务 MCP、原生提醒回传和多附件预览。已核实服务启动，定时与附件通过隔离验证，区分真人送达。每日兼容测试不切生产版本。见[实施与回滚](WHALE_HERMES-20261215.md)。
