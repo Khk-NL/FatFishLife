@@ -25,7 +25,7 @@ export function followup(root, sessionId, now = Date.now()) {
       if (readFileSync(path,'utf8').trim() === 'unconfirmed')
         return day+' 微信小记已落盘，推送未获确认。先回应老大当前的问题，再顺带提一句漏掉的小记，问老大要不要看。别重发旧消息。'
     }
-    return '有未完的事、约好的回访或真实的新发现时，主动问一句具体的事。老大交代的提醒用当前会话的 schedule 安排，已有计划先查重。闲聊无需每轮追问。'
+    return '有未完的事、约好的回访或真实的新发现时，主动问一句具体的事。提醒先查重，用 schedule_create 定在当前会话，默认北京时间，标题简写具体待办。系统自动把新提醒同步到 Obsidian 的 TaskNotes/Tasks，勿另建副本，确认写入需用 read_note 核对。闲聊无需每轮追问。'
   } catch { return '' }
 }
 
