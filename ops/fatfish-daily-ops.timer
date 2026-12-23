@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily FatFishLife operations review at 09:35 Beijing time
+
+[Timer]
+OnCalendar=*-*-* 09:35:00 Asia/Shanghai
+RandomizedDelaySec=5m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

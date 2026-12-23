@@ -1,0 +1,22 @@
+[Unit]
+Description=FatFishLife daily server operations review
+Wants=network-online.target
+Requires=fatfish-ops-collect.service
+After=network-online.target fatfish-ops-collect.service
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+StateDirectory=fatfish-ops
+StateDirectoryMode=0700
+UMask=0077
+EnvironmentFile=/etc/fatfish-chatecnu.env
+ExecStart=/usr/bin/python3 /opt/fatfish-ops/vps-daily.py analyze
+ExecStartPost=+/usr/bin/env -u CHATECNU_API_KEY /usr/bin/python3 /opt/fatfish-ops/vps-daily.py archive
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+TimeoutStartSec=210
+MemoryMax=192M
+CPUQuota=30%

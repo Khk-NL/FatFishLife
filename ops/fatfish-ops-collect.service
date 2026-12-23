@@ -1,0 +1,17 @@
+[Unit]
+Description=Collect local facts for the daily server operations review
+
+[Service]
+Type=oneshot
+RuntimeDirectory=fatfish-ops
+RuntimeDirectoryMode=0755
+RuntimeDirectoryPreserve=yes
+UMask=0077
+ExecStart=/usr/bin/python3 /opt/fatfish-ops/vps-daily.py collect
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+TimeoutStartSec=130
+MemoryMax=192M
+CPUQuota=30%

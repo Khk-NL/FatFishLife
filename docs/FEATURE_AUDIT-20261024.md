@@ -1,5 +1,7 @@
 # 功能审查与复用清单（更新至 2026-11-06）
 
+**12/23 VPS 每日运维**。systemd 独立采集与 ChatECNU 每日分析已上线。APT 候选、Ubuntu USN、ClamAV、服务入口及异常日志计数实际读取通过。已核对 Note 库写入与同日去重。聊天推送未接，模型无远程执行权限。
+
 **12/20 微信提醒**。VPS 的 whale-tasknotes.mjs 订阅 DSH 原生 schedule/changed，启动时也检查。仅处理当前微信主人私聊独占的 active 计划，按库内 _mdbase/types/task.md 通过 Fast Note Sync 写 Note 的 TaskNotes/Tasks，时间为北京时间。正文读回一致才记本地回执。仅创建，不自动改期、删除或完成旧笔记。两条既有年度计划已在云端和 SCSldr 本机核对，3 项 Node 检查通过。服务已加载，未发微信测试消息，未验证未来到点推送。
 
 **12/17**。Windows Nextcloud 原生 nextcloudcmd 经固定主机 SSH 隧道手动同步 D:/WhaleDrive 与远端 /WhaleDrive，单次创建并撤销应用口令。双向读写通过，公网 cloud 解析缺失，图形客户端未绑定。注册需管理员批准，邮箱可选且无邮件验证，密码最少 12 字。微信 12/16 晚报 ret=-2 prepare failed，VPS Web 加载 whale-followup.mjs，通过原生动态上下文在近期主人会话提示未确认的小记，不自动重发。QQ 个人号暂停，旧桥 0.9.6 与 VPS 0.3 不匹配。新版 0.12.1 仅核对上游元数据和协议，未登录。
