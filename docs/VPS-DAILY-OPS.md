@@ -27,3 +27,5 @@ EduWork 未被识别为当前 VPS 上的已部署服务。QQ 当前不作为在�
 用 `systemctl disable --now fatfish-daily-ops.timer` 暂停后续运行，现有系统维护任务及历史报告保留。更新前检查 `/opt/fatfish-ops/` 内的备份。
 
 2026-12-23 已验证首次分析与 Obsidian 归档。当天再次启动服务只刷新采样和核对归档，沿用同一份模型报告。运行中的内核仍为 `6.8.0-31-generic`，已安装 `6.8.0-155-generic`，系统要求重启。安排维护窗口前须确认并备份。
+
+同日经用户同意完成重启，内核切换至 `6.8.0-155-generic`，待重启标志清除。原运行容器已全部恢复。旧 Chat 后端在重启前已退出，迁移反代对该路由改用 Docker DNS 在收到请求时解析，避免 Chat 离线影响其他站点。note 返回 302，aimake、todo、sppet 返回 200，chat 仍返回 502。网盘、DSH、Obsidian 和当日运维归档复核通过。配置快照和迁移反代原配置见 VPS `/var/backups/fatfish-reboot-20261223T053100Z/`。
